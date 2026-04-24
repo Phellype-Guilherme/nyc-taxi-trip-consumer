@@ -1,0 +1,32 @@
+spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
+    consumer:
+      group-id: trip-consumer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      max-poll-records: 1000
+    listener:
+      ack-mode: manual_immediate   #  ESSENCIAL
+      type: single
+
+app:
+  topic: ${KAFKA_TOPIC_TRIPS:taxi-trips}
+  s3:
+    endpoint: ${S3_ENDPOINT:http://localstack:4566}
+    region: ${AWS_DEFAULT_REGION:us-east-1}
+    bucket: ${S3_BUCKET:nyc-taxi-datalake}
+    raw-prefix: ${S3_RAW_PREFIX:raw/taxi-trips}
+  batch:
+    max-records: 10000
+    max-millis: 60000
+
+  # Filtros MÍNIMOS — só descarta lixo óbvio. By Phellype
+  # Validação robusta acontece na camada silver (Airflow + DuckDB).
+  filter:
+    date-start: ${TRIP_FILTER_DATE_START:2009-01-01}
+    date-end:   ${TRIP_FILTER_DATE_END:2015-06-30}
+    # bbox: lon_min, lat_min, lon_max, lat_max (NYC com folga)
+    bbox:       ${TRIP_FILTER_BBOX:-74.05,40.63,-73.75,40.85}
